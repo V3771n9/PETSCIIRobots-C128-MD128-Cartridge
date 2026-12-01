@@ -1,0 +1,295 @@
+--- original/boot.asm
++++ fuentes_v1.0/boot.asm
+@@ -1,3 +1,4 @@
++; C128 Native Cartridge Edition 1.0 - modified from the original C128 sources.
+ !TO         "boot-128", CBM
+ !SYMBOLLIST "boot.sym"
+ 
+@@ -216,7 +217,8 @@
+ .end
+ 
+             LOADER_FILE = "loader-128"
+-            +LDCFILE LOADER_FILE, FAR_ADDR_LOADER, SIZE_LOADER
++            LDX #8
++            JSR $0E00
+ 
+             JMP LOADER
+ 
+--- original/game0.asm
++++ fuentes_v1.0/game0.asm
+@@ -1,3 +1,4 @@
++; C128 Native Cartridge Edition 1.0 - modified from the original C128 sources.
+ !TO         "game0-128", CBM
+ !SYMBOLLIST "game0.sym"
+ 
+@@ -301,6 +302,8 @@
+   LDA hrbm_char_hi,X
+   STA $FE
+ 
++  PHP
++  SEI
+   +PH MMU ; save MMU
+   +STI MMU, %00111111 ; disable all ROM & IO
+ 
+@@ -347,6 +350,7 @@
+   INY
+ 
+   +PL MMU
++  PLP
+ 
+   +PLW $FD
+   +PLY
+--- original/game1.asm
++++ fuentes_v1.0/game1.asm
+@@ -1,3 +1,4 @@
++; C128 Native Cartridge Edition 1.0 - modified from the original C128 sources.
+ ;PETSCII ROBOTS (C64 GFX version)
+ ;by David Murray 2020
+ ;dfwgreencars@gmail.com
+@@ -2282,10 +2283,65 @@
+ SCREENPOS !BYTE $00
+ DECTEMP   !BYTE $00
+ 
+-; The following routine loads the map from disk
++; Load selected map from cartridge ROM into RAM1 and verify checksum
+ MAP_LOAD_ROUTINE:
+-  +LDVFILE MAPNAME, 11, FAR_ADDR_MAP, SIZE_MAP
+-  RTS
++  LDA SELECTED_MAP
++  CMP #15
++  BCC P5_MAP_VALID
++  JMP P5_MAP_FAIL
++P5_MAP_VALID:
++  ASL
++  ASL
++  ASL
++  CLC
++  ADC #88
++  TAX
++  JSR $0E00
++  PHP
++  SEI
++  CLD
++  LDA #$00
++  STA P5_SUM_LO
++  STA P5_SUM_HI
++  LDA #$9D
++  STA P5_MAP_READ+2
++  LDX #$00
++P5_MAP_READ:
++  LDA $9D00,X
++  CLC
++  ADC P5_SUM_LO
++  STA P5_SUM_LO
++  BCC P5_MAP_NOCARRY
++  INC P5_SUM_HI
++P5_MAP_NOCARRY:
++  INX
++  BNE P5_MAP_READ
++  INC P5_MAP_READ+2
++  LDA P5_MAP_READ+2
++  CMP #$C0
++  BNE P5_MAP_READ
++  LDY SELECTED_MAP
++  LDA P5_SUM_LO
++  CMP P5_EXPECT_LO,Y
++  BNE P5_MAP_FAIL
++  LDA P5_SUM_HI
++  CMP P5_EXPECT_HI,Y
++  BNE P5_MAP_FAIL
++  PLP
++  CLC
++  RTS
++P5_MAP_FAIL:
++  SEI
++  LDA #$E1
++  STA $0DF0
++  LDA #$02
++  STA $D020
++P5_MAP_HALT:
++  JMP P5_MAP_HALT
++P5_SUM_LO: !BYTE 0
++P5_SUM_HI: !BYTE 0
++P5_EXPECT_LO: !BYTE $CA,$12,$AA,$33,$98,$8A,$02,$56,$24,$84,$32,$75,$99,$AD,$8D
++P5_EXPECT_HI: !BYTE $FA,$94,$04,$4B,$88,$25,$C5,$73,$98,$D0,$79,$BF,$FE,$BC,$C9
+ 
+ ;Displays loading message for map.
+ DISPLAY_LOAD_MESSAGE2:
+@@ -4053,7 +4109,7 @@
+ 
+ ;SPRITES ARE FULLY VISIBLE STARTING AT X=24 Y=50
+ 
+-!SOURCE "BACKGROUND_TASKS.ASM"
++!SOURCE "background_tasks.asm"
+ 
+ !IF VIC_CHARMAP {
+ 
+--- original/loader.asm
++++ fuentes_v1.0/loader.asm
+@@ -1,3 +1,4 @@
++; C128 Native Cartridge Edition 1.0 - modified from the original C128 sources.
+ !TO         "loader-128", CBM
+ !SYMBOLLIST "loader.sym"
+ 
+@@ -42,7 +43,8 @@
+ 
+             ;;; INTRO_MSG  = "loading intro"
+             INTRO_FILE = "intro-128"
+-            +LDCFILE INTRO_FILE, FAR_ADDR_INTRO, SIZE_INTRO
++            LDX #16
++            JSR $0E00
+             JSR copy_intro_bitmap
+ 
+             +STI CI2PRA, %10010100 ; MOVE VIC-II TO $C000-$FFFF REGION via CIA2 PORT A
+@@ -63,7 +65,8 @@
+ 
+             ;;; GRAPHICS_MSG  = "loading graphics"
+             GRAPHICS_FILE = "graphics-128"
+-            +LDCFILE GRAPHICS_FILE, FAR_ADDR_GRAPHICS, SIZE_GRAPHICS
++            LDX #24
++            JSR $0E00
+ 
+             JSR PROGRESS
+             JSR PROGRESS
+@@ -71,20 +74,23 @@
+ 
+             ;;; COMMON_MSG  = "loading common"
+             COMMON_FILE = "common-128"
+-            +LDCFILE COMMON_FILE, FAR_ADDR_COMMON, SIZE_COMMON
++            LDX #32
++            JSR $0E00
+ 
+             JSR PROGRESS
+ 
+             ;;; FACES_MSG  = "loading faces"
+             FACES_FILE = "faces-128"
+-            +LDCFILE FACES_FILE, FAR_ADDR_FACES, SIZE_FACES
++            LDX #40
++            JSR $0E00
+             JSR C_COPY_FACES
+ 
+             JSR PROGRESS
+ 
+             ;;; GAME0_MSG  = "loading game0"
+             GAME0_FILE = "game0-128"
+-            +LDCFILE GAME0_FILE, FAR_ADDR_GAME0, SIZE_GAME0
++            LDX #48
++            JSR $0E00
+ 
+             JSR PROGRESS
+ 
+@@ -97,7 +103,8 @@
+ !IF VIC_BITMAP {
+             ;;; SOUND_MSG  = "loading music"
+             SOUND_FILE = "music-128"
+-            +LDCFILE SOUND_FILE, FAR_ADDR_SOUND, SIZE_SOUND
++            LDX #56
++            JSR $0E00
+ }
+ 
+             JSR PROGRESS
+@@ -105,7 +112,8 @@
+ 
+             ;;; GAME1_MSG  = "loading game1"
+             GAME1_FILE = "game1-128"
+-            +LDCFILE GAME1_FILE, FAR_ADDR_GAME1, SIZE_GAME1
++            LDX #64
++            JSR $0E00
+ 
+             JSR PROGRESS
+             JSR PROGRESS
+@@ -117,7 +125,8 @@
+ 
+             ;;; TILE_MSG  = "loading tiles"
+             TILE_FILE = "tileset-128"
+-            +LDCFILE TILE_FILE, FAR_ADDR_TILE, SIZE_TILE
++            LDX #72
++            JSR $0E00
+ 
+             JSR PROGRESS
+ 
+@@ -129,7 +138,8 @@
+ 
+             ;;; SPRITE_MSG  = "loading sprites"
+             SPRITE_FILE = "sprites-128"
+-            +LDCFILE SPRITE_FILE, FAR_ADDR_SPRITE, SIZE_SPRITE
++            LDX #80
++            JSR $0E00
+ 
+             JSR PROGRESS
+ 
+--- original/vic.asm
++++ fuentes_v1.0/vic.asm
+@@ -1,3 +1,4 @@
++; C128 Native Cartridge Edition 1.0 - modified from the original C128 sources.
+ !IF VIC_CHARMAP {
+ 
+ !MACRO PLOT_CHAR .o {
+@@ -1483,6 +1484,8 @@
+   !BYTE >mini_char_set_health_bot
+ 
+ COPY_6:
++  PHP
++  SEI
+   +PH MMU
+   +STI MMU, %01111111
+ 
+@@ -1524,6 +1527,7 @@
+   +PLW $FD
+ 
+   +PL MMU
++  PLP
+ 
+   RTS
+ 
+@@ -1590,6 +1594,8 @@
+   LDA mini_char_set_hi,X
+   STA $FE
+ 
++  PHP
++  SEI
+   +PH MMU ; save MMU
+   +STI MMU, %01111111 ; disable all ROM & IO
+ 
+@@ -1619,6 +1625,7 @@
+   STA ($FB),Y
+ 
+   +PL MMU
++  PLP
+ 
+   +PLW $FD
+   +PLY
+@@ -1737,6 +1744,8 @@
+   +ADDW $FB, $C000
+   +ADDW $FD, $C000
+ 
++  PHP
++  SEI
+   +PH MMU ; save MMU
+   +STI MMU, %01111111 ; disable all ROM & IO
+ 
+@@ -1766,6 +1775,7 @@
+   STA ($FB),Y
+ 
+   +PL MMU
++  PLP
+ 
+   +PLY
+   +PLX
+@@ -1871,6 +1881,8 @@
+             RTS
+ 
+ DECOMPRESS_MCBM:
++            PHP
++            SEI
+             +PH MMU
+             +STI MMU, %01111111 ; 01=RAM1, 11111=NOROM, 1=NOIO
+             +STIW $FD, $C000
+@@ -1881,6 +1893,7 @@
+             +STIW $FD, $D800
+             JSR DECOMPRESS_MCBM_PART
+             +PL MMU
++            PLP
+             RTS
+ 
+ DISPLAY_GAME_SCREEN:
