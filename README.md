@@ -15,7 +15,22 @@ This adaptation runs the original Commodore 128 version entirely from a Magic De
 | Physical Magic Desk 128 cartridge | Full game not yet tested on this implementation |
 | Real PAL C128 | Full game not yet tested by the contributor |
 
-The original KFF2 v2.07 firmware did not support this cartridge type. The modified KFF1 firmware adds Magic Desk 128 at the expense of Dinamic cartridge support. The modified firmware and its corresponding source code are not included in this initial source release.
+### Kung Fu Flash firmware downloads
+
+Magic Desk 128 support was implemented by Per Bengtsson (RetroNynjah).
+Both modified firmware versions have been successfully tested on real NTSC C128 hardware.
+
+| Cartridge | Firmware download | Source code |
+| --- | --- | --- |
+| KFF1 v1.55 MD128 | [Download firmware](firmware/KFF1/KungFuFlash_v1.55.upd?raw=true) | [Source ZIP](firmware/KFF1/KungFuFlash_v1.55_MD128_source.zip?raw=true) |
+| KFF2 v2.08 MD128 | [Download firmware](firmware/KFF2/KungFuFlash_v2.08.upd?raw=true) | [Source ZIP](firmware/KFF2/KungFuFlash_v2.08_MD128_source.zip?raw=true) |
+
+**Important:**
+- These are unofficial firmware builds, distributed with Per's permission.
+- KFF1: Dinamic cartridge support was removed to make room for Magic Desk 128.
+- Use only the firmware intended for your cartridge model.
+
+See the [firmware documentation](firmware/README.md) before updating.
 
 ### Building
 
