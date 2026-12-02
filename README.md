@@ -8,12 +8,28 @@ This adaptation runs the original Commodore 128 version entirely from a Magic De
 ### Compatibility
 
 | Platform | Status |
-| --- | --- |
-| VICE x128 | Successfully tested |
-| Real NTSC C128 with Kung Fu Flash (KFF1) | Successfully tested with RetroNynjah's modified firmware |
-| Real NTSC C128 with Kung Fu Flash 2 (KFF2) | Successfully tested with RetroNynjah's modified firmware |
-| Physical Magic Desk 128 cartridge | Full game not yet tested on this implementation |
-| Real PAL C128 | Full game not yet tested by the contributor |
+|---|---|
+| VICE x128 emulator | Successfully tested |
+| Real NTSC Commodore 128 | Successfully tested |
+| Real PAL Commodore 128 | Successfully tested by Per Bengtsson |
+| Kung Fu Flash 1 (KFF1) | Successfully tested with modified firmware v1.55 |
+| Kung Fu Flash 2 (KFF2) | Successfully tested with modified firmware v2.08 |
+| Physical Magic Desk 128 cartridge | Successfully tested by Per Bengtsson |
+
+### Real hardware validation
+
+On December 1, 2026, Per Bengtsson (RetroNynjah)
+successfully tested the game on a real PAL Commodore 128
+using a physical Magic Desk 128 cartridge.
+
+The game loads correctly, a new game can be started,
+and the player can move around as expected.
+
+This confirms compatibility with both PAL and NTSC
+Commodore 128 hardware, as well as physical Magic Desk 128
+cartridges.
+
+Many thanks to Per for his valuable contribution!
 
 ### Kung Fu Flash firmware downloads
 
